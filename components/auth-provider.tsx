@@ -4,6 +4,7 @@ import type React from "react"
 
 import { useState, useEffect } from "react"
 import { LoginForm } from "./login-form"
+import { checkAdminSession } from "@/lib/admin-client"
 
 interface AuthProviderProps {
   children: React.ReactNode
@@ -15,9 +16,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   useEffect(() => {
     // Verificar si el usuario ya está autenticado
-    const authenticated = localStorage.getItem("ancap_authenticated") === "true"
-    setIsAuthenticated(authenticated)
-    setIsLoading(false)
+    checkAdminSession().then((authenticated) => {
+      setIsAuthenticated(authenticated)
+      setIsLoading(false)
+    })
+
+    const onExpired = () => setIsAuthenticated(false)
+    window.addEventListener("admin-session-expired", onExpired)
+    return () => window.removeEventListener("admin-session-expired", onExpired)
   }, [])
 
   const handleLogin = () => {

@@ -2,10 +2,11 @@
 
 import { Wrench, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { logoutAdmin } from "@/lib/admin-client"
 
 export function Header() {
-  const handleLogout = () => {
-    localStorage.removeItem("ancap_authenticated")
+  const handleLogout = async () => {
+    await logoutAdmin()
     window.location.reload()
   }
 

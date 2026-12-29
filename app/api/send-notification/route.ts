@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { isAdmin } from '@/lib/admin-auth'
 import { Resend } from 'resend'
 import type { Service, Vehicle, Cliente } from '@/lib/storage'
 import { TIPOS_ACEITE } from '@/lib/storage'
@@ -137,6 +138,8 @@ async function generatePDFBuffer({
 }
 
 export async function POST(request: Request) {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
   try {
     console.log('[v0] Endpoint de notificación llamado')
     const body = await request.json()

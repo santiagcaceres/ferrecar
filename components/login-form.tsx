@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Lock } from 'lucide-react'
+import { loginAdmin } from "@/lib/admin-client"
 
 interface LoginFormProps {
   onLogin: () => void
@@ -18,22 +19,19 @@ export function LoginForm({ onLogin }: LoginFormProps) {
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
     setIsLoading(true)
 
-    // En producción, esto debería ser verificado en el servidor
-    setTimeout(() => {
-      if (password === "ferrecar2025") {
-        localStorage.setItem("ancap_authenticated", "true")
-        onLogin()
-      } else {
-        setError("Contraseña incorrecta")
-        setPassword("")
-      }
-      setIsLoading(false)
-    }, 500)
+    const loginError = await loginAdmin({ password })
+    setIsLoading(false)
+    if (loginError) {
+      setError(loginError)
+      setPassword("")
+    } else {
+      onLogin()
+    }
   }
 
   return (
